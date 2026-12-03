@@ -1,0 +1,15 @@
+{
+  "geode": "6.1.0",
+  "gd": {
+    "win": "*"
+  },
+  "id": "autodeco.decorador",
+  "name": "Auto Decorador",
+  "version": "v1.0.0",
+  "developer": "Voce",
+  "description": "Decora automaticamente blocos, rampas, espinhos e serras selecionados no editor, aprendendo o estilo de outros niveis.",
+  "tags": [
+    "editor",
+    "enhancement"
+  ]
+}
