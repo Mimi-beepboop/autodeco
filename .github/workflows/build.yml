@@ -1,0 +1,29 @@
+name: Compilar o mod
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "**"
+
+jobs:
+  build:
+    name: Windows 64 bits
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar o mod (Windows 64 bits)
+        id: build
+        uses: geode-sdk/build-geode-mod@main
+        with:
+          # O Geode usado na compilacao e o que estiver em "geode" no mod.json (hoje 6.1.0).
+          # Os dois TEM que ser iguais, senao o build para com "Mod is made for Geode version...".
+          target: Win64
+
+      - name: Guardar o arquivo .geode
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoDecorador-Windows
+          path: ${{ steps.build.outputs.build-output }}
