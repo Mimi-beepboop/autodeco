@@ -203,18 +203,28 @@ inline std::string levelText(GJGameLevel* lvl) {
 }
 
 // ---------------- Estilos salvos ----------------
-// O Geode v5 devolve std::filesystem::path; o v6 devolve asp::fs::Path. Esta funcao aceita os dois.
+// O Geode v5 devolve std::filesystem::path; o v6 devolve asp::fs::Path, e o toStdPath() dele devolve um
+// Result<std::filesystem::path> (nao o caminho direto). Esta funcao entende todos esses casos.
 template <class P>
 std::filesystem::path toStdPath(P const& p) {
     if constexpr (std::is_same_v<std::decay_t<P>, std::filesystem::path>) {
         return p;
-    } else if constexpr (requires { p.toStdPath(); }) {
-        return p.toStdPath();
-    } else if constexpr (requires { std::string(p.string()); }) {
-        std::string s(p.string());   // texto UTF-8 (acentos no nome de usuario do Windows)
-        return std::filesystem::path(std::u8string(reinterpret_cast<char8_t const*>(s.data()), s.size()));
     } else {
-        return std::filesystem::path(p);
+        if constexpr (requires { p.toStdPath(); }) {
+            auto r = p.toStdPath();
+            using R = decltype(r);
+            if constexpr (std::is_convertible_v<R, std::filesystem::path>) {
+                return std::filesystem::path(std::move(r));          // devolveu o caminho direto
+            } else if constexpr (requires { r.isOk(); std::move(r).unwrap(); }) {
+                if (r.isOk()) return std::filesystem::path(std::move(r).unwrap());   // devolveu Result<caminho>
+            }
+        }
+        if constexpr (requires { std::string(p.string()); }) {
+            std::string s(p.string());   // texto UTF-8 (acentos no nome de usuario do Windows)
+            return std::filesystem::path(std::u8string(reinterpret_cast<char8_t const*>(s.data()), s.size()));
+        } else {
+            return std::filesystem::path();
+        }
     }
 }
 
